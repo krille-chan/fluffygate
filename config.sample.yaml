@@ -31,6 +31,7 @@ androidNotificationOptions:
 apnsNotificationOptions:
   headers:
     apns-priority: "5"
+    apns-collapse-id: "{id}"
   payload:
     aps:
       sound: "default"
