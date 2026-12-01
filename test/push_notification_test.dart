@@ -43,6 +43,8 @@ void main() {
 
     expect(pushNotification.notification.prio, Prio.high);
     expect(
-        pushNotification.notification.devices.single.tweaks!['sound'], 'bing');
+      pushNotification.notification.devices.single.tweaks!['sound'],
+      'bing',
+    );
   });
 }

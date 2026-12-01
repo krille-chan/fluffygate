@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:googleapis_auth/auth_io.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart';
@@ -12,9 +13,7 @@ import 'status_handler.dart';
 
 void init(String configFilePath) async {
   final config = Config.fromConfigFilePath(configFilePath);
-  final fcmKeyJson = jsonDecode(
-    File(config.fcmKeyFilePath).readAsStringSync(),
-  );
+  final fcmKeyJson = jsonDecode(File(config.fcmKeyFilePath).readAsStringSync());
 
   final client = await clientViaServiceAccount(
     ServiceAccountCredentials.fromJson(fcmKeyJson),
@@ -25,11 +24,7 @@ void init(String configFilePath) async {
     ..get('/', (Request request) => statusHandler(request, config))
     ..post(
       '/_matrix/push/v1/notify',
-      (Request request) => pushHandler(
-        request,
-        client,
-        config,
-      ),
+      (Request request) => pushHandler(request, client, config),
     );
 
   final server = await serve(

@@ -3,7 +3,8 @@ import 'package:shelf/shelf.dart';
 import 'config.dart';
 
 Future<Response> statusHandler(Request request, Config config) async {
-  final html = '''
+  final html =
+      '''
 <!doctype html>
 <html>
 

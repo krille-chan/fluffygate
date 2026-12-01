@@ -46,10 +46,12 @@ class Config {
       projectId: yaml['projectId'],
       notificationTitle: yaml['notificationTitle'],
       notificationBody: yaml['notificationBody'],
-      androidNotificationOptions:
-          Map<String, Object?>.from(yaml['androidNotificationOptions']),
-      apnsNotificationOptions:
-          Map<String, Object?>.from(yaml['apnsNotificationOptions']),
+      androidNotificationOptions: Map<String, Object?>.from(
+        yaml['androidNotificationOptions'],
+      ),
+      apnsNotificationOptions: Map<String, Object?>.from(
+        yaml['apnsNotificationOptions'],
+      ),
       debugLogs: yaml['debugLogs'] ?? false,
     );
   }

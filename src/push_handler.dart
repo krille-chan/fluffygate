@@ -22,18 +22,14 @@ Future<Response> pushHandler(
     json = jsonDecode(body);
   } catch (e) {
     return Response.badRequest(
-      body: jsonEncode(
-        {"errcode": "M_NOT_JSON", "error": e.toString()},
-      ),
+      body: jsonEncode({"errcode": "M_NOT_JSON", "error": e.toString()}),
     );
   }
   try {
     pushNotification = PushNotification.fromJson(json);
   } catch (e) {
     return Response.badRequest(
-      body: jsonEncode(
-        {"errcode": "M_BAD_JSON", "error": e.toString()},
-      ),
+      body: jsonEncode({"errcode": "M_BAD_JSON", "error": e.toString()}),
     );
   }
 
@@ -44,6 +40,14 @@ Future<Response> pushHandler(
 
   final unread = pushNotification.notification.counts?.unread ?? 0;
   final data = pushNotification.notification.toStringMap();
+
+  // Must match FluffyChat's iOS notificationId in lib/utils/notifications/push_helper.dart,
+  // which reads client_name from the first device of the payload.
+  final notification = pushNotification.notification;
+  final clientName = notification.devices.firstOrNull?.data?['client_name'];
+  final notificationId = notification.roomId == null
+      ? 0
+      : '${clientName}_${notification.roomId}_${notification.eventId}'.hashCode;
 
   // Send a request to FCM for each device
   for (final device in pushNotification.notification.devices) {
@@ -67,12 +71,10 @@ Future<Response> pushHandler(
 
     final jsonBody = jsonEncode(body)
         .replaceAll('"{count}"', unread.toString())
-        .replaceAll('{count}', unread.toString());
+        .replaceAll('{count}', unread.toString())
+        .replaceAll('{id}', notificationId.toString());
     if (config.debugLogs) print('Send to FCM:--->\n$jsonBody');
-    final response = await client.post(
-      uri,
-      body: jsonBody,
-    );
+    final response = await client.post(uri, body: jsonBody);
     if (config.debugLogs) print('<--- Response from FCM:\n${response.body}');
 
     if (response.statusCode != 200) rejected.add(device.pushkey);
