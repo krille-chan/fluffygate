@@ -12,7 +12,10 @@ concurrency:
 jobs:
   build:
     name: Build and Release
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        arch: [ x64, arm64 ]
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     steps:
     - uses: actions/checkout@v3
     - uses: dart-lang/setup-dart@v1
@@ -23,13 +26,13 @@ jobs:
         mkdir build
         mv fluffygate build/fluffygate
         cp config.sample.yaml build/config.yaml
-        tar -czf fluffygate-linux-x86.tar.gz build/
+        tar -czf fluffygate-linux-${{ matrix.arch }}.tar.gz build/
     - name: Upload to release
       uses: actions/upload-release-asset@v1
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
         upload_url: ${{ github.event.release.upload_url }}
-        asset_path: fluffygate-linux-x86.tar.gz
-        asset_name: fluffygate-linux-x86.tar.gz
+        asset_path: fluffygate-linux-${{ matrix.arch }}.tar.gz
+        asset_name: fluffygate-linux-${{ matrix.arch }}.tar.gz
         asset_content_type: application/gzip
