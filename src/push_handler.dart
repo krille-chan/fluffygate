@@ -55,7 +55,7 @@ Future<Response> pushHandler(
       'message': {
         'token': device.pushkey,
         'data': data,
-        if (!device.isDataMessage && unread > 0)
+        if (!device.isDataMessage && notification.eventId != null)
           'notification': {
             'title': config.notificationTitle,
             'body': config.notificationBody,
